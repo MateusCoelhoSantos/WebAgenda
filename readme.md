@@ -39,3 +39,10 @@ Sistema web de agendamento para hotéis, para gerenciar clientes, quartos e rese
 5. Ajuste a conexão em `Scripts/conexao.php`.
 6. Para a recuperação de senha, configure suas próprias credenciais de e-mail. Não as salve no repositório.
 7. Sirva o projeto pelo servidor PHP e abra `Scripts/index.php`.
+
+## Publicar em hospedagem (ex.: InfinityFree)
+
+1. Crie o banco pelo painel da hospedagem e importe `Banco de Dados/bd_webagenda_hospedagem.sql` (só estrutura, sem dados).
+2. Copie `Scripts/config.local.exemplo.php` para `Scripts/config.local.php` e preencha banco e, se quiser, e-mail. Esse arquivo é ignorado pelo Git.
+3. Envie todo o conteúdo do projeto (`Scripts`, `Imagens`, `vendor`, `index.php`...) para a pasta pública (`htdocs`).
+4. Abra o endereço do site e use "Criar conta" para cadastrar o primeiro usuário.
