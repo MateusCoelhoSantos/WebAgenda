@@ -40,16 +40,21 @@
     }
   };
 
-  /* Links com data-confirm pedem confirmação antes de navegar:
-     <a href="..." data-confirm="Excluir?" data-confirm-text="..." data-danger> */
+  /* Elementos com data-confirm pedem confirmação antes de agir.
+     Botão de formulário:  <button type="submit" data-confirm="Excluir?" data-confirm-text="..." data-danger>
+     Link:                 <a href="..." data-confirm="...">                                              */
   document.addEventListener('click', function (ev) {
-    var a = ev.target.closest('a[data-confirm]');
-    if (!a) return;
+    var el = ev.target.closest('[data-confirm]');
+    if (!el) return;
     ev.preventDefault();
+    var perigo = el.hasAttribute('data-danger');
     WA.confirmar({
-      titulo: a.dataset.confirm, texto: a.dataset.confirmText || '', perigo: a.hasAttribute('data-danger'),
-      icone: a.hasAttribute('data-danger') ? 'warning' : 'question', confirmar: a.dataset.confirmLabel || (a.hasAttribute('data-danger') ? 'Sim, excluir' : 'Confirmar')
-    }).then(function (r) { if (r.isConfirmed) window.location.href = a.href; });
+      titulo: el.dataset.confirm, texto: el.dataset.confirmText || '', perigo: perigo,
+      icone: perigo ? 'warning' : 'question', confirmar: el.dataset.confirmLabel || (perigo ? 'Sim, excluir' : 'Confirmar')
+    }).then(function (r) {
+      if (!r.isConfirmed) return;
+      if (el.form) el.form.submit(); else if (el.href) window.location.href = el.href;
+    });
   });
 
   /* ---------- Mostrar/ocultar senha ---------- */

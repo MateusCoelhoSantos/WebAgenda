@@ -1,6 +1,7 @@
 <?php
 include_once("conexao.php");
 include_once("funcoes.php");
+include_once("includes/csrf.php");
 
 // Filtros via GET: assim a paginação e os links compartilháveis mantêm a busca.
 $pesquisa      = trim($_GET['pesquisa'] ?? '');
@@ -130,13 +131,13 @@ $h = fn($v) => htmlspecialchars((string)$v);
                             <button class="btn btn-outline-secondary btn-sm btn-icon" data-bs-toggle="dropdown" data-bs-strategy="fixed" aria-expanded="false" aria-label="Mais ações para <?= $h($r['nome']) ?>"><i class="bi bi-three-dots"></i></button>
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <?php if ($r['finalizado'] == 0): ?>
-                                <li><a class="dropdown-item" href="agenda.php?menuop=finalizaragendamento&idreserva=<?= $id ?>"
-                                       data-confirm="Finalizar agendamento?" data-confirm-text="A reserva será marcada como concluída e o quarto será liberado." data-confirm-label="Sim, finalizar"><i class="bi bi-check2-circle me-2"></i>Finalizar</a></li>
+                                <li><form method="post" action="agenda.php?menuop=finalizaragendamento"><?= csrf_field() ?><input type="hidden" name="idreserva" value="<?= $id ?>">
+                                    <button type="submit" class="dropdown-item" data-confirm="Finalizar agendamento?" data-confirm-text="A reserva será marcada como concluída e o quarto será liberado." data-confirm-label="Sim, finalizar"><i class="bi bi-check2-circle me-2"></i>Finalizar</button></form></li>
                                 <?php endif; ?>
                                 <li><a class="dropdown-item" href="agenda.php?menuop=editaragendamento&idreserva=<?= $id ?>"><i class="bi bi-pencil me-2"></i>Editar</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="agenda.php?menuop=excluiragendamento&idreserva=<?= $id ?>"
-                                       data-confirm="Excluir agendamento?" data-confirm-text="Esta ação não pode ser desfeita." data-danger><i class="bi bi-trash3 me-2"></i>Excluir</a></li>
+                                <li><form method="post" action="agenda.php?menuop=excluiragendamento"><?= csrf_field() ?><input type="hidden" name="idreserva" value="<?= $id ?>">
+                                    <button type="submit" class="dropdown-item text-danger" data-confirm="Excluir agendamento?" data-confirm-text="Esta ação não pode ser desfeita." data-danger><i class="bi bi-trash3 me-2"></i>Excluir</button></form></li>
                             </ul>
                         </div>
                     </td>

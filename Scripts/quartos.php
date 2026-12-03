@@ -1,5 +1,6 @@
 <?php
 include_once("conexao.php");
+include_once("includes/csrf.php");
 
 $pesquisa = trim($_GET['pesquisa'] ?? '');
 $quantidade = 12;
@@ -94,8 +95,9 @@ $status = [0 => ['Disponível', 'bg-success'], 1 => ['Ocupado', 'bg-danger'], 2 
                 <?php endif; ?>
                 <div class="room-foot">
                     <a class="btn btn-outline-secondary btn-sm flex-grow-1" href="agenda.php?menuop=editarquarto&idquarto=<?= $id ?>"><i class="bi bi-pencil"></i> Editar</a>
-                    <a class="btn btn-outline-danger btn-sm btn-icon" href="agenda.php?menuop=excluirquarto&idquarto=<?= $id ?>" aria-label="Excluir quarto <?= $h($q['num_quarto']) ?>"
-                       data-confirm="Excluir quarto?" data-confirm-text="O quarto <?= $h($q['num_quarto']) ?> será removido. Esta ação não pode ser desfeita." data-danger><i class="bi bi-trash3"></i></a>
+                    <form method="post" action="agenda.php?menuop=excluirquarto"><?= csrf_field() ?><input type="hidden" name="idquarto" value="<?= $id ?>">
+                        <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Excluir quarto <?= $h($q['num_quarto']) ?>"
+                           data-confirm="Excluir quarto?" data-confirm-text="O quarto <?= $h($q['num_quarto']) ?> será removido. Esta ação não pode ser desfeita." data-danger><i class="bi bi-trash3"></i></button></form>
                 </div>
             </div>
         </article>

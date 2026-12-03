@@ -6,6 +6,8 @@ if (!isset($_SESSION['user_id'])) {
     die("Acesso negado.");
 }
 include("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=perfil');
 
 try {
     $user_id = $_SESSION['user_id'];

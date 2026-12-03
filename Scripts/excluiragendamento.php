@@ -4,13 +4,15 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include_once("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=agendamento');
 
 // Inicia uma transação. Ou tudo funciona, ou nada é salvo.
 mysqli_begin_transaction($conexao);
 
 try {
     // 1. Validação do ID da reserva
-    $idreserva = $_GET['idreserva'] ?? null;
+    $idreserva = $_POST['idreserva'] ?? null;
     if ($idreserva === null || !is_numeric($idreserva)) {
         throw new Exception("ID do agendamento é inválido.");
     }

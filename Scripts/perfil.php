@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 include_once("conexao.php");
+include_once("includes/csrf.php");
 include_once("funcoes.php"); // Inclui o arquivo com a função formatarCpfCnpj()
 
 // Busca os dados atuais do usuário logado para preencher o formulário
@@ -79,9 +80,8 @@ try {
                     </form>
 
                     <?php if (!empty($dados_usuario['foto_perfil'])): ?>
-                        <a href="remover_foto.php" class="btn btn-sm btn-outline-danger btn-remover-foto">
-                            <i class="bi bi-trash3"></i> Remover Foto Atual
-                        </a>
+                        <form method="post" action="remover_foto.php" class="d-inline"><?= csrf_field() ?>
+                            <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Remover foto?" data-confirm-text="Seu perfil voltará a exibir a inicial do seu nome." data-danger data-confirm-label="Sim, remover"><i class="bi bi-trash3"></i> Remover foto atual</button></form>
                     <?php endif; ?>
                 </div>
             </div>
@@ -142,35 +142,4 @@ try {
         </div>
     </div>
 </div>
-
-    <script>
-        // Seleciona o botão de remover foto
-        const removeButton = document.querySelector('.btn-remover-foto');
-
-        // Adiciona o listener de clique, se o botão existir na página
-        if (removeButton) {
-            removeButton.addEventListener('click', function (event) {
-                // Previne a ação padrão do link
-                event.preventDefault(); 
-                
-                const removeUrl = this.href; // Guarda o link de remoção
-
-                Swal.fire({
-                    title: 'Remover foto?',
-                    text: "Seu perfil voltará a exibir a imagem padrão.",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: 'Sim, remover!',
-                    cancelButtonText: 'Cancelar'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // Se o usuário confirmar, redireciona para o script de remoção
-                        window.location.href = removeUrl;
-                    }
-                });
-            });
-        }
-    </script>
 

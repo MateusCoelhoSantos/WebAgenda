@@ -3,11 +3,13 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once("conexao.php"); 
-$idquarto = $_GET['id_quarto'] ?? 0;
+include_once("conexao.php");
+include_once("includes/csrf.php");
+$idquarto = (int)($_POST['id_quarto'] ?? 0);
+csrf_exigir('agenda.php?menuop=editarquarto&idquarto=' . $idquarto);
 
 try {
-    $id_imagem = $_GET['id_imagem'] ?? 0;
+    $id_imagem = $_POST['id_imagem'] ?? 0;
     if ($id_imagem == 0) throw new Exception("ID da imagem inválido.");
 
     $pasta_uploads = "../Imagens/Quartos/";

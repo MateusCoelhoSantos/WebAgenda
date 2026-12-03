@@ -3,7 +3,8 @@
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (!isset($_SESSION['user_id'])) { header('Location: index.php?menuop=login'); exit(); }
 
-include_once("conexao.php"); 
+include_once("conexao.php");
+include_once("includes/csrf.php"); 
 
 $errors = [];
 $idquarto = $_GET["idquarto"] ?? null;
@@ -128,7 +129,8 @@ try {
                             <?php foreach ($imagens_quarto as $imagem): ?>
                                 <div class="col-6 col-md-4 mb-3 text-center">
                                     <img src="../Imagens/Quartos/<?= htmlspecialchars($imagem['nome_arquivo']) ?>" class="img-thumbnail mb-2" style="height: 100px; object-fit: cover;">
-                                    <a href="agenda.php?menuop=remover_imagem_quarto&id_imagem=<?= $imagem['id_imagem'] ?>&id_quarto=<?= $idquarto ?>" class="btn btn-sm btn-outline-danger btn-excluir-img" title="Excluir Imagem"><i class="bi bi-trash3"></i></a>
+                                    <form method="post" action="agenda.php?menuop=remover_imagem_quarto" class="d-inline"><?= csrf_field() ?><input type="hidden" name="id_imagem" value="<?= (int)$imagem['id_imagem'] ?>"><input type="hidden" name="id_quarto" value="<?= (int)$idquarto ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir imagem" aria-label="Excluir imagem" data-confirm="Excluir imagem?" data-confirm-text="Deseja realmente excluir esta imagem?" data-danger><i class="bi bi-trash3"></i></button></form>
                                 </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -148,30 +150,4 @@ try {
     </div>
 </div>
 
-<script>
-// SCRIPT PARA CONFIRMAÇÃO DE EXCLUSÃO DE IMAGEM
-document.addEventListener('DOMContentLoaded', function () {
-    const deleteButtons = document.querySelectorAll('.btn-excluir-img');
-    deleteButtons.forEach(button => {
-        button.addEventListener('click', function (event) {
-            event.preventDefault(); 
-            const deleteUrl = this.href;
-            Swal.fire({
-                title: 'Tem certeza?',
-                text: "Deseja realmente excluir esta imagem?",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Sim, excluir!',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = deleteUrl;
-                }
-            });
-        });
-    });
-});
-</script>
 

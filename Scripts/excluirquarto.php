@@ -3,12 +3,14 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once("conexao.php"); 
+include_once("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=quartos');
 
 // 2. Bloco try-catch para um tratamento de erros mais robusto
 try {
     // 3. Validação do ID recebido via GET
-    $id_quarto = $_GET['idquarto'] ?? null;
+    $id_quarto = $_POST['idquarto'] ?? null;
     if ($id_quarto === null || !is_numeric($id_quarto)) {
         throw new Exception("ID do quarto é inválido ou não foi fornecido.");
     }

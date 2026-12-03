@@ -3,12 +3,14 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once("conexao.php"); 
+include_once("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=clientes');
 
 // 2. Bloco try-catch para um tratamento de erros mais robusto
 try {
     // 3. Validação do ID recebido via GET
-    $idcli = $_GET['idcli'] ?? null;
+    $idcli = $_POST['idcli'] ?? null;
     if ($idcli === null || !is_numeric($idcli)) {
         throw new Exception("ID do cliente é inválido ou não foi fornecido.");
     }

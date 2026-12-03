@@ -1,6 +1,7 @@
 <?php
 include_once("conexao.php");
 include_once("funcoes.php");
+include_once("includes/csrf.php");
 
 $pesquisa = trim($_GET['pesquisa'] ?? '');
 $quantidade = 10;
@@ -89,8 +90,9 @@ $generos = ['M' => 'Masculino', 'F' => 'Feminino', 'N' => 'Não informado'];
                             <i class="bi bi-chevron-down"></i> <span class="d-none d-md-inline">Detalhes</span>
                         </button>
                         <a class="btn btn-outline-secondary btn-sm btn-icon" href="agenda.php?menuop=editarcliente&idcli=<?= $id ?>" aria-label="Editar <?= $h($c['nome']) ?>"><i class="bi bi-pencil"></i></a>
-                        <a class="btn btn-outline-danger btn-sm btn-icon" href="agenda.php?menuop=excluircliente&idcli=<?= $id ?>" aria-label="Excluir <?= $h($c['nome']) ?>"
-                           data-confirm="Excluir cliente?" data-confirm-text="<?= $h($c['nome']) ?> será removido da lista. Esta ação não pode ser desfeita." data-danger><i class="bi bi-trash3"></i></a>
+                        <form method="post" action="agenda.php?menuop=excluircliente" class="d-inline"><?= csrf_field() ?><input type="hidden" name="idcli" value="<?= $id ?>">
+                            <button type="submit" class="btn btn-outline-danger btn-sm btn-icon" aria-label="Excluir <?= $h($c['nome']) ?>"
+                               data-confirm="Excluir cliente?" data-confirm-text="<?= $h($c['nome']) ?> será removido da lista. Esta ação não pode ser desfeita." data-danger><i class="bi bi-trash3"></i></button></form>
                     </td>
                 </tr>
                 <tr class="collapse-row">
