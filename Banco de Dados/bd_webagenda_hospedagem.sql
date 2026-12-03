@@ -9,6 +9,7 @@
 -- HeidiSQL Versão:              12.1.0.6537
 -- --------------------------------------------------------
 
+SET FOREIGN_KEY_CHECKS=0;
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET NAMES utf8 */;
 /*!50503 SET NAMES utf8mb4 */;
@@ -21,6 +22,22 @@
 
 -- Copiando estrutura do banco de dados para webagenda
 
+-- Copiando estrutura para tabela webagenda.pessoas
+CREATE TABLE IF NOT EXISTS `pessoas` (
+  `id_pessoa` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cpfcnpj` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `rgie` varchar(20) DEFAULT NULL,
+  `nasc` date DEFAULT NULL,
+  `f_j` smallint DEFAULT NULL COMMENT '0-Pessoa Fisica, 1-Pessoa Juridica',
+  `tipopessoa` smallint DEFAULT NULL COMMENT '0-Usuario, 1-Cliente, 2-Medico',
+  `email` varchar(50) DEFAULT NULL,
+  `telefone` varchar(50) DEFAULT NULL,
+  `genero` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'M-Masculino, F-Feminino, N-Não Identificado',
+  `excluido` tinyint(1) DEFAULT NULL,
+  PRIMARY KEY (`id_pessoa`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Copiando estrutura para tabela webagenda.contato
 CREATE TABLE IF NOT EXISTS `contato` (
   `id_contato` int NOT NULL AUTO_INCREMENT,
@@ -32,7 +49,6 @@ CREATE TABLE IF NOT EXISTS `contato` (
   KEY `FK_contato_pessoas` (`id_pessoa`),
   CONSTRAINT `FK_contato_pessoas` FOREIGN KEY (`id_pessoa`) REFERENCES `pessoas` (`id_pessoa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 -- Copiando estrutura para tabela webagenda.endereco
 CREATE TABLE IF NOT EXISTS `endereco` (
@@ -50,6 +66,19 @@ CREATE TABLE IF NOT EXISTS `endereco` (
   CONSTRAINT `FK__endereco_pessoa` FOREIGN KEY (`id_pessoa`) REFERENCES `pessoas` (`id_pessoa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Copiando estrutura para tabela webagenda.grupo
+CREATE TABLE IF NOT EXISTS `grupo` (
+  `id_grupo` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id_grupo`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Copiando estrutura para tabela webagenda.marca
+CREATE TABLE IF NOT EXISTS `marca` (
+  `id_marca` int NOT NULL AUTO_INCREMENT,
+  `nome` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id_marca`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Copiando estrutura para tabela webagenda.estoque
 CREATE TABLE IF NOT EXISTS `estoque` (
@@ -68,14 +97,19 @@ CREATE TABLE IF NOT EXISTS `estoque` (
   CONSTRAINT `FK_estoque_pessoas` FOREIGN KEY (`id_fornec`) REFERENCES `pessoas` (`id_pessoa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
--- Copiando estrutura para tabela webagenda.grupo
-CREATE TABLE IF NOT EXISTS `grupo` (
-  `id_grupo` int NOT NULL AUTO_INCREMENT,
-  `nome` varchar(100) DEFAULT NULL,
-  PRIMARY KEY (`id_grupo`)
+-- Copiando estrutura para tabela webagenda.venda
+CREATE TABLE IF NOT EXISTS `venda` (
+  `id_venda` int NOT NULL AUTO_INCREMENT,
+  `id_cliente` int DEFAULT NULL,
+  `id_vendedor` int DEFAULT NULL,
+  `tipovenda` smallint DEFAULT NULL,
+  `total` double DEFAULT NULL,
+  PRIMARY KEY (`id_venda`),
+  KEY `FK_venda_pessoas` (`id_cliente`),
+  KEY `FK_venda_pessoas_2` (`id_vendedor`),
+  CONSTRAINT `FK_venda_pessoas` FOREIGN KEY (`id_cliente`) REFERENCES `pessoas` (`id_pessoa`),
+  CONSTRAINT `FK_venda_pessoas_2` FOREIGN KEY (`id_vendedor`) REFERENCES `pessoas` (`id_pessoa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 -- Copiando estrutura para tabela webagenda.itensvenda
 CREATE TABLE IF NOT EXISTS `itensvenda` (
@@ -89,32 +123,6 @@ CREATE TABLE IF NOT EXISTS `itensvenda` (
   KEY `FK_itensvenda_venda` (`id_venda`),
   CONSTRAINT `FK_itensvenda_venda` FOREIGN KEY (`id_venda`) REFERENCES `venda` (`id_venda`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
--- Copiando estrutura para tabela webagenda.marca
-CREATE TABLE IF NOT EXISTS `marca` (
-  `id_marca` int NOT NULL AUTO_INCREMENT,
-  `nome` varchar(100) DEFAULT NULL,
-  PRIMARY KEY (`id_marca`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
--- Copiando estrutura para tabela webagenda.pessoas
-CREATE TABLE IF NOT EXISTS `pessoas` (
-  `id_pessoa` int NOT NULL AUTO_INCREMENT,
-  `nome` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `cpfcnpj` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-  `rgie` varchar(20) DEFAULT NULL,
-  `nasc` date DEFAULT NULL,
-  `f_j` smallint DEFAULT NULL COMMENT '0-Pessoa Fisica, 1-Pessoa Juridica',
-  `tipopessoa` smallint DEFAULT NULL COMMENT '0-Usuario, 1-Cliente, 2-Medico',
-  `email` varchar(50) DEFAULT NULL,
-  `telefone` varchar(50) DEFAULT NULL,
-  `genero` char(1) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'M-Masculino, F-Feminino, N-Não Identificado',
-  `excluido` tinyint(1) DEFAULT NULL,
-  PRIMARY KEY (`id_pessoa`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 -- Copiando estrutura para tabela webagenda.quartos
 CREATE TABLE IF NOT EXISTS `quartos` (
@@ -134,7 +142,6 @@ CREATE TABLE IF NOT EXISTS `quartos` (
   UNIQUE KEY `num_quarto` (`num_quarto`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
 -- Copiando estrutura para tabela webagenda.quarto_imagens
 CREATE TABLE IF NOT EXISTS `quarto_imagens` (
   `id_imagem` int NOT NULL AUTO_INCREMENT,
@@ -144,7 +151,6 @@ CREATE TABLE IF NOT EXISTS `quarto_imagens` (
   KEY `id_quarto` (`id_quarto`),
   CONSTRAINT `quarto_imagens_ibfk_1` FOREIGN KEY (`id_quarto`) REFERENCES `quartos` (`id_quarto`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 -- Copiando estrutura para tabela webagenda.reservas
 CREATE TABLE IF NOT EXISTS `reservas` (
@@ -167,7 +173,6 @@ CREATE TABLE IF NOT EXISTS `reservas` (
   CONSTRAINT `FK_quarto` FOREIGN KEY (`id_quarto`) REFERENCES `quartos` (`id_quarto`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
 -- Copiando estrutura para tabela webagenda.usuarios
 CREATE TABLE IF NOT EXISTS `usuarios` (
   `id_usuario` int NOT NULL AUTO_INCREMENT,
@@ -182,21 +187,6 @@ CREATE TABLE IF NOT EXISTS `usuarios` (
   `foto_perfil` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id_usuario`),
   UNIQUE KEY `email` (`email`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
--- Copiando estrutura para tabela webagenda.venda
-CREATE TABLE IF NOT EXISTS `venda` (
-  `id_venda` int NOT NULL AUTO_INCREMENT,
-  `id_cliente` int DEFAULT NULL,
-  `id_vendedor` int DEFAULT NULL,
-  `tipovenda` smallint DEFAULT NULL,
-  `total` double DEFAULT NULL,
-  PRIMARY KEY (`id_venda`),
-  KEY `FK_venda_pessoas` (`id_cliente`),
-  KEY `FK_venda_pessoas_2` (`id_vendedor`),
-  CONSTRAINT `FK_venda_pessoas` FOREIGN KEY (`id_cliente`) REFERENCES `pessoas` (`id_pessoa`),
-  CONSTRAINT `FK_venda_pessoas_2` FOREIGN KEY (`id_vendedor`) REFERENCES `pessoas` (`id_pessoa`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
