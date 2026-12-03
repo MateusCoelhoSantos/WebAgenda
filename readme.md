@@ -8,7 +8,10 @@ Sistema web de agendamento para hotéis, para gerenciar clientes, quartos e rese
 - Cadastro, edição e exclusão de clientes
 - Cadastro, edição e exclusão de quartos, com imagens
 - Cadastro, edição, finalização e exclusão de reservas
-- Agenda de reservas
+- Painel inicial com ocupação, chegadas do dia e próximas reservas
+- Calendário de reservas (mês, semana e lista) com detalhes ao clicar
+- Quartos em cards com foto, diária e comodidades
+- Tema claro e escuro, com layout responsivo (celular e desktop)
 - Perfil do usuário com foto
 
 ## Tecnologias
@@ -16,6 +19,7 @@ Sistema web de agendamento para hotéis, para gerenciar clientes, quartos e rese
 - PHP com a extensão `mysqli`
 - MySQL
 - PHPMailer
+- Bootstrap 5.3, Bootstrap Icons, FullCalendar e SweetAlert2 (arquivos locais em `Scripts/assets/vendor`, funciona sem internet)
 
 ## Estrutura
 

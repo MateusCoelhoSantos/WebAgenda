@@ -71,23 +71,20 @@ try {
     die("Erro: " . $e->getMessage());
 }
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Quarto</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-<body style="background-color: #f0f2f5;">
 
+
+<div class="page-header">
+    <div>
+        <a class="small text-muted text-decoration-none" href="agenda.php?menuop=quartos"><i class="bi bi-arrow-left"></i> Quartos</a>
+        <h1>Editar quarto</h1>
+        <p>Atualize os dados e gerencie as fotos do quarto.</p>
+    </div>
+</div>
 <div class="container my-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10 col-xl-8">
+    <div class="row">
+        <div class="col-12 col-xl-9">
             
             <div class="card shadow-sm mb-4">
-                <div class="card-header"><h3 class="text-center mb-0">Editar Quarto</h3></div>
                 <div class="card-body p-4">
                     <?php if (!empty($errors)): ?>
                         <div class="alert alert-danger"><p class="mb-0">Por favor, corrija os campos indicados abaixo.</p></div>
@@ -151,7 +148,6 @@ try {
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 // SCRIPT PARA CONFIRMAÇÃO DE EXCLUSÃO DE IMAGEM
 document.addEventListener('DOMContentLoaded', function () {
@@ -179,5 +175,3 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-</body>
-</html>

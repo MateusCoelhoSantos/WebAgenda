@@ -1,4 +1,7 @@
 <?php
+// Fuso horário do sistema (datas de reserva, "hoje", painel). Ajuste se o seu negócio estiver em outro fuso.
+date_default_timezone_set('America/Sao_Paulo');
+
 $servidor = "localhost";
 $usuario = "root";
 $senha = "";

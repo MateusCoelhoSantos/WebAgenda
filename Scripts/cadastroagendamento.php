@@ -7,27 +7,19 @@ if (!isset($_SESSION['user_id'])) { header('Location: index.php?menuop=login'); 
 include_once("conexao.php"); 
 include_once("funcoes.php");
 ?>
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cadastro de Reserva</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<style>
-    .list-group { max-height: 200px; overflow-y: auto; z-index: 1000; }
-    .info-box { background: #f8f9fa; border: 1px solid #dee2e6; padding: 15px; margin-top: 10px; margin-bottom: 1.5rem; border-radius: 8px; }
-    .info-box-img { width: 150px; height: 100px; object-fit: cover; border-radius: .375rem; }
-</style>
-</head>
-<body style="background-color: #f0f2f5;">
 
+
+<div class="page-header">
+    <div>
+        <a class="small text-muted text-decoration-none" href="agenda.php?menuop=agendamento"><i class="bi bi-arrow-left"></i> Agendamentos</a>
+        <h1>Novo agendamento</h1>
+        <p>Informe cliente, quarto e período. O sistema avisa se o quarto já estiver reservado.</p>
+    </div>
+</div>
 <div class="container my-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10 col-xl-8">
+    <div class="row">
+        <div class="col-12 col-xl-9">
             <div class="card shadow-sm">
-                <div class="card-header"><h3 class="text-center mb-0">Cadastrar Nova Reserva</h3></div>
                 <div class="card-body p-4">
                     <form action="agenda.php?menuop=insereagendamento" method="post">
                         <div class="row mb-3">
@@ -258,5 +250,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
-</body>
-</html>

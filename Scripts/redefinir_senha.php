@@ -20,43 +20,37 @@ if (!empty($token)) {
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebAgenda - Redefinir Senha</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-<body style="background-color: #f0f2f5;">
-<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
-    <div class="col-12 col-md-8 col-lg-6 col-xl-5">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4 p-md-5">
-                <?php if ($token_valido): ?>
-                    <div class="text-center mb-4"><i class="bi bi-key-fill text-primary" style="font-size: 3rem;"></i><h3 class="mt-2">Crie sua Nova Senha</h3></div>
-                    <form method="post" action="atualiza_senha.php">
-                        <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
-                        <div class="mb-3">
-                            <label for="nova_senha" class="form-label">Nova Senha</label>
-                            <input type="password" class="form-control" id="nova_senha" name="nova_senha" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="confirma_senha" class="form-label">Confirmar Nova Senha</label>
-                            <input type="password" class="form-control" id="confirma_senha" name="confirma_senha" required>
-                        </div>
-                        <div class="d-grid mt-4"><button type="submit" class="btn btn-primary btn-lg">Salvar Nova Senha</button></div>
-                    </form>
-                <?php else: ?>
-                    <div class="text-center"><i class="bi bi-x-circle-fill text-danger" style="font-size: 3rem;"></i><h3 class="mt-2 text-danger">Link Inválido ou Expirado</h3>
-                        <p class="text-muted">Este link de recuperação não é mais válido. Por favor, solicite um novo.</p>
-                        <a href="index.php?menuop=login" class="btn btn-secondary mt-3">Voltar para o Login</a>
+<?php
+$titulo_pagina = 'Redefinir senha';
+include 'includes/auth_top.php';
+?>
+<?php if ($token_valido): ?>
+            <h1>Crie uma nova senha</h1>
+            <p class="lead">Escolha uma senha que você ainda não usa em outros lugares.</p>
+            <form method="post" action="atualiza_senha.php">
+                <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
+                <div class="mb-3">
+                    <label for="nova_senha" class="form-label">Nova senha</label>
+                    <div class="password-field">
+                        <input type="password" class="form-control" id="nova_senha" name="nova_senha" autocomplete="new-password" required>
+                        <button type="button" data-toggle-password="nova_senha" aria-label="Mostrar senha"><i class="bi bi-eye"></i></button>
                     </div>
-                <?php endif; ?>
+                </div>
+                <div class="mb-4">
+                    <label for="confirma_senha" class="form-label">Confirmar nova senha</label>
+                    <input type="password" class="form-control" id="confirma_senha" name="confirma_senha" autocomplete="new-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">Salvar nova senha</button>
+            </form>
+<?php else: ?>
+            <div class="empty-state px-0">
+                <i class="bi bi-link-45deg" style="color:var(--wa-danger)"></i>
+                <strong>Link inválido ou expirado</strong>
+                Este link de recuperação não vale mais. Peça um novo para continuar.
+                <div class="mt-4 d-grid gap-2">
+                    <a href="esqueceu_senha.php" class="btn btn-primary">Pedir novo link</a>
+                    <a href="index.php?menuop=login" class="btn btn-outline-secondary">Voltar para o login</a>
+                </div>
             </div>
-        </div>
-    </div>
-</div>
-</body>
-</html>
+<?php endif; ?>
+<?php include 'includes/auth_bottom.php'; ?>

@@ -4,24 +4,19 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro de Quarto</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-<body style="background-color: #f0f2f5;">
 
+
+<div class="page-header">
+    <div>
+        <a class="small text-muted text-decoration-none" href="agenda.php?menuop=quartos"><i class="bi bi-arrow-left"></i> Quartos</a>
+        <h1>Novo quarto</h1>
+        <p>Número, diária, capacidade e comodidades. As fotos são adicionadas depois de salvar.</p>
+    </div>
+</div>
 <div class="container my-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10 col-xl-8">
+    <div class="row">
+        <div class="col-12 col-xl-9">
             <div class="card shadow-sm">
-                <div class="card-header">
-                    <h3 class="text-center mb-0">Cadastrar Novo Quarto</h3>
-                </div>
                 <div class="card-body p-4">
                     <form action="agenda.php?menuop=inserequarto" method="post" enctype="multipart/form-data">
                         <div class="row">
@@ -85,5 +80,3 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
 </div>
 
-</body>
-</html>

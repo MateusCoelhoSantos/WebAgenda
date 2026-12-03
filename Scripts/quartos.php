@@ -1,283 +1,116 @@
 <?php
-// A forma correta e segura de garantir que a sessão está ativa
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-include_once("conexao.php"); 
-include_once("funcoes.php"); 
+include_once("conexao.php");
+
+$pesquisa = trim($_GET['pesquisa'] ?? '');
+$quantidade = 12;
+$pagina = max(1, (int)($_GET['pagina'] ?? 1));
+$inicio = ($pagina - 1) * $quantidade;
+$termo = "%" . $pesquisa . "%";
+$h = fn($v) => htmlspecialchars((string)$v);
+
+$stmt = mysqli_prepare($conexao, "SELECT COUNT(id_quarto) AS total FROM quartos WHERE excluido <> 1 AND (num_quarto = ? OR nome_quarto LIKE ?)");
+mysqli_stmt_bind_param($stmt, 'ss', $pesquisa, $termo);
+mysqli_stmt_execute($stmt);
+$numtotal = (int) mysqli_fetch_assoc(mysqli_stmt_get_result($stmt))['total'];
+$totalpagina = max(1, (int) ceil($numtotal / $quantidade));
+
+$sql = "SELECT q.id_quarto, q.num_quarto, q.nome_quarto, q.capacidade_adultos, q.capacidade_criancas,
+               q.preco_diaria, q.status, q.descricao, q.tem_wifi, q.tem_ar_condicionado, q.tem_tv,
+               (SELECT qi.nome_arquivo FROM quarto_imagens qi WHERE qi.id_quarto = q.id_quarto LIMIT 1) AS imagem_principal
+        FROM quartos q
+        WHERE q.excluido <> 1 AND (q.num_quarto = ? OR q.nome_quarto LIKE ?)
+        ORDER BY CAST(q.num_quarto AS UNSIGNED) ASC LIMIT ?, ?";
+$stmt = mysqli_prepare($conexao, $sql);
+mysqli_stmt_bind_param($stmt, 'ssii', $pesquisa, $termo, $inicio, $quantidade);
+mysqli_stmt_execute($stmt);
+$quartos = mysqli_fetch_all(mysqli_stmt_get_result($stmt), MYSQLI_ASSOC);
+
+$status = [0 => ['Disponível', 'bg-success'], 1 => ['Ocupado', 'bg-danger'], 2 => ['Limpeza', 'bg-info'], 3 => ['Manutenção', 'bg-warning']];
 ?>
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciador de Quartos</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    
-    <style>
-        .table td, .table th { vertical-align: middle; }
-        .btn-icon { padding: .375rem .5rem; font-size: 1rem; }
-        .room-thumbnail { width: 100px; height: 75px; object-fit: cover; border-radius: .375rem; }
-        
-        /* Estilos para o collapse */
-        .collapse-row td {
-            padding: 0 !important;
-            border-top: none; 
-        }
-        .collapse-content {
-            background-color: #f8f9fa; 
-            padding: 1rem 1.5rem;
-        }
-        /* Ícones para comodidades */
-        .comodidade-item {
-            display: flex;
-            align-items: center;
-            gap: 8px; /* Espaço entre o ícone e o texto */
-            margin-bottom: 5px;
-        }
-    </style>
-</head>
-<body style="background-color: #f0f2f5;">
-
-<div class="container mt-4 mb-5">
-    
-    <header class="mb-4">
-        <h2 class="text-center text-secondary">Gerenciador de Quartos</h2>
-    </header>
-
-    <div class="card shadow-sm">
-        
-        <div class="card-header bg-white p-3">
-            <div class="row align-items-center">
-                <div class="col-12 col-md-8 mb-3 mb-md-0">
-                    <form action="agenda.php?menuop=quartos" method="post">
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-search"></i></span>
-                            <input class="form-control" type="text" name="qrtpesquisa" placeholder="Pesquisar por número ou nome..." value="<?= htmlspecialchars($_POST['qrtpesquisa'] ?? '') ?>">
-                            <button class="btn btn-primary" type="submit">Pesquisar</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="col-12 col-md-4 text-md-end">
-                    <a href="agenda.php?menuop=cadastroquarto" class="btn btn-success w-100 w-md-auto">
-                        <i class="bi bi-plus-lg"></i> Incluir Novo Quarto
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-center">Foto</th>
-                            <th>Número</th>
-                            <th>Nome / Tipo</th>
-                            <th>Capacidade</th>
-                            <th>Preço Diária</th>
-                            <th>Status</th>
-                            <th class="text-end pe-3">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        $quantidade = 10;
-                        $pagina = (isset($_GET['pagina'])) ? (int)$_GET['pagina'] : 1;
-                        $inicio = ($quantidade * $pagina) - $quantidade;
-                        $pesquisa = $_POST["qrtpesquisa"] ?? "";
-
-                        // --------------------------------------------------------------------
-                        // ALTERAÇÃO 1: SQL ATUALIZADO
-                        // Buscando os campos: tem_wifi, tem_ar_condicionado, tem_tv
-                        // --------------------------------------------------------------------
-                        $sql = "SELECT 
-                                    q.id_quarto, q.num_quarto, q.nome_quarto, q.capacidade_adultos, q.capacidade_criancas, 
-                                    q.preco_diaria, q.status, q.descricao,
-                                    q.tem_wifi, q.tem_ar_condicionado, q.tem_tv,
-                                    (SELECT qi.nome_arquivo FROM quarto_imagens qi WHERE qi.id_quarto = q.id_quarto LIMIT 1) as imagem_principal,
-                                    CASE 
-                                        when status = 0 then 'Disponível' 
-                                        when status = 1 then 'Ocupado'
-                                        when status = 2 then 'Limpeza'
-                                        when status = 3 then 'Manutenção'
-                                    END as status_texto 
-                                FROM quartos q
-                                WHERE q.excluido <> 1 AND (q.num_quarto = ? OR q.nome_quarto LIKE ?) 
-                                ORDER BY CAST(q.num_quarto AS UNSIGNED) ASC
-                                LIMIT ?, ?";
-                        
-                        $stmt = mysqli_prepare($conexao, $sql);
-                        $termo_pesquisa = "%" . $pesquisa . "%";
-                        mysqli_stmt_bind_param($stmt, 'ssii', $pesquisa, $termo_pesquisa, $inicio, $quantidade);
-                        mysqli_stmt_execute($stmt);
-                        $RS = mysqli_stmt_get_result($stmt);
-
-                        if (mysqli_num_rows($RS) > 0) {
-                            foreach ($RS as $dados) {
-                                $caminho_foto = "../Imagens/Quartos/" . ($dados['imagem_principal'] ?? 'quarto-sem-foto.png');
-                                if (empty($dados['imagem_principal']) || !file_exists($caminho_foto)) {
-                                    $caminho_foto = "../Imagens/Quartos/quarto-sem-foto.png";
-                                }
-
-                                // Badges de status
-                                $badge_cor = 'bg-secondary';
-                                switch ($dados['status']) {
-                                    case 0: $badge_cor = 'bg-success'; break;
-                                    case 1: $badge_cor = 'bg-danger'; break;
-                                    case 2: $badge_cor = 'bg-info'; break;
-                                    case 3: $badge_cor = 'bg-warning'; break;
-                                }
-                                
-                                $collapseId = "collapse-quarto-" . $dados['id_quarto'];
-                                ?>
-                                
-                                <tr>
-                                    <td class="text-center"><img src="<?= $caminho_foto ?>" alt="<?= htmlspecialchars($dados['nome_quarto']) ?>" class="room-thumbnail"></td>
-                                    <td><?= htmlspecialchars($dados['num_quarto']) ?></td>
-                                    <td><?= htmlspecialchars($dados['nome_quarto']) ?></td>
-                                    <td>
-                                        <i class="bi bi-person-fill"></i> <?= $dados['capacidade_adultos'] ?>
-                                        <?php if($dados['capacidade_criancas'] > 0): ?>
-                                            + <i class="bi bi-person" style="font-size: 0.8em;"></i> <?= $dados['capacidade_criancas'] ?>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>R$ <?= number_format($dados['preco_diaria'], 2, ',', '.') ?></td>
-                                    <td><span class="badge rounded-pill <?= $badge_cor ?>"><?= htmlspecialchars($dados['status_texto']) ?></span></td>
-                                    <td class="text-end pe-3">
-                                        
-                                        <a href="#<?= $collapseId ?>"
-                                           class='btn btn-outline-info btn-icon' 
-                                           title='Ver Descrição e Comodidades'
-                                           data-bs-toggle='collapse' 
-                                           role='button' 
-                                           aria-expanded='false' 
-                                           aria-controls='<?= $collapseId ?>'>
-                                            <i class='bi bi-eye-fill'></i>
-                                        </a>
-
-                                        <a href="agenda.php?menuop=editarquarto&idquarto=<?= $dados['id_quarto'] ?>" class='btn btn-outline-primary btn-icon' title='Alterar'><i class='bi bi-pencil-square'></i></a>
-                                        <a href="agenda.php?menuop=excluirquarto&idquarto=<?= $dados['id_quarto'] ?>" class='btn btn-outline-danger btn-icon btn-excluir' title='Excluir'><i class='bi bi-trash3'></i></a>
-                                    </td>
-                                </tr>
-
-                                <tr class="collapse-row">
-                                    <td colspan="7"> <div class="collapse" id="<?= $collapseId ?>">
-                                            <div class="collapse-content">
-                                                <div class="row">
-                                                    <div class="col-md-7">
-                                                        <h5>Descrição</h5>
-                                                        <p class="mb-0">
-                                                            <?php
-                                                            if (!empty($dados['descricao'])) {
-                                                                echo nl2br(htmlspecialchars($dados['descricao']));
-                                                            } else {
-                                                                echo "<span class='text-muted'>Nenhuma descrição adicional informada.</span>";
-                                                            }
-                                                            ?>
-                                                        </p>
-                                                    </div>
-                                                    <div class="col-md-5">
-                                                        <h5>Comodidades</h5>
-                                                        <div class="comodidade-item">
-                                                            <?php if ($dados['tem_wifi'] == 1): ?>
-                                                                <i class="bi bi-check-circle-fill text-success"></i> Wi-Fi Grátis
-                                                            <?php else: ?>
-                                                                <i class="bi bi-x-circle-fill text-danger"></i> Não possui Wi-Fi
-                                                            <?php endif; ?>
-                                                        </div>
-                                                        <div class="comodidade-item">
-                                                            <?php if ($dados['tem_ar_condicionado'] == 1): ?>
-                                                                <i class="bi bi-check-circle-fill text-success"></i> Ar Condicionado
-                                                            <?php else: ?>
-                                                                <i class="bi bi-x-circle-fill text-danger"></i> Não possui Ar Condicionado
-                                                            <?php endif; ?>
-                                                        </div>
-                                                        <div class="comodidade-item">
-                                                            <?php if ($dados['tem_tv'] == 1): ?>
-                                                                <i class="bi bi-check-circle-fill text-success"></i> Televisão
-                                                            <?php else: ?>
-                                                                <i class="bi bi-x-circle-fill text-danger"></i> Não possui Televisão
-                                                            <?php endif; ?>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <?php
-                            }
-                        } else {
-                            echo "<tr><td colspan='7' class='text-center p-4'>Nenhum quarto encontrado.</td></tr>";
-                        }
-                        ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <?php
-        // Paginação (Sem alteração)
-        $sqltotal = "SELECT COUNT(id_quarto) as total FROM quartos WHERE excluido <> 1 AND (num_quarto = ? OR nome_quarto LIKE ?)";
-        $stmt_total = mysqli_prepare($conexao, $sqltotal);
-        mysqli_stmt_bind_param($stmt_total, 'ss', $pesquisa, $termo_pesquisa);
-        mysqli_stmt_execute($stmt_total);
-        $numtotal = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_total))['total'];
-        $totalpagina = ceil($numtotal / $quantidade);
-
-        if ($totalpagina > 1):
-        ?>
-        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-            <span class="text-muted">Total de Quartos: <?= $numtotal ?></span>
-            <nav><ul class="pagination mb-0">
-                <?php
-                echo "<li class='page-item " . ($pagina == 1 ? 'disabled' : '') . "'><a class='page-link' href='?menuop=quartos&pagina=1'><i class='bi bi-chevron-bar-left'></i></a></li>";
-                for ($i = 1; $i <= $totalpagina; $i++) {
-                    if ($i >= ($pagina - 2) && $i <= ($pagina + 2)) {
-                        echo "<li class='page-item " . ($i == $pagina ? 'active' : '') . "'><a class='page-link' href='?menuop=quartos&pagina=$i'>$i</a></li>";
-                    }
-                }
-                echo "<li class='page-item " . ($pagina == $totalpagina ? 'disabled' : '') . "'><a class='page-link' href='?menuop=quartos&pagina=$totalpagina'><i class='bi bi-chevron-bar-right'></i></a></li>";
-                ?>
-            </ul></nav>
-        </div>
-        <?php endif; ?>
+<div class="page-header">
+    <div>
+        <h1>Quartos</h1>
+        <p><?= $numtotal ?> <?= $numtotal === 1 ? 'quarto' : 'quartos' ?><?= $pesquisa !== '' ? ' para “' . $h($pesquisa) . '”' : ' cadastrados' ?></p>
+    </div>
+    <div class="page-actions">
+        <a href="agenda.php?menuop=cadastroquarto" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo quarto</a>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    // Script de confirmação para exclusão (Sem alteração)
-    const deleteButtons = document.querySelectorAll('.btn-excluir');
-    deleteButtons.forEach(button => {
-        button.addEventListener('click', function (event) {
-            event.preventDefault(); 
-            const deleteUrl = this.href;
-            Swal.fire({
-                title: 'Você tem certeza?', text: "Esta ação não poderá ser revertida!", icon: 'warning',
-                showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Sim, excluir!', cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) { window.location.href = deleteUrl; }
-            });
-        });
-    });
-});
+<div class="card mb-3"><form class="toolbar border-0" method="get" action="agenda.php">
+    <input type="hidden" name="menuop" value="quartos">
+    <div class="grow">
+        <label for="pesquisa" class="form-label">Buscar</label>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input class="form-control" type="search" id="pesquisa" name="pesquisa" placeholder="Número ou nome do quarto" value="<?= $h($pesquisa) ?>">
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Buscar</button>
+        <?php if ($pesquisa !== ''): ?><a class="btn btn-outline-secondary" href="agenda.php?menuop=quartos">Limpar</a><?php endif; ?>
+    </div>
+</form></div>
 
-// Script para exibir mensagens de pop-up (Sem alteração)
-<?php
-if (isset($_SESSION['message'])) {
-    $message = $_SESSION['message'];
+<?php if (!$quartos): ?>
+    <div class="card"><div class="empty-state">
+        <i class="bi bi-door-open"></i>
+        <strong><?= $pesquisa !== '' ? 'Nenhum quarto encontrado' : 'Nenhum quarto cadastrado' ?></strong>
+        <?= $pesquisa !== '' ? 'Confira o número ou limpe a busca.' : 'Cadastre os quartos com diária, capacidade e fotos.' ?>
+        <div class="mt-3"><a class="btn btn-primary btn-sm" href="agenda.php?menuop=cadastroquarto"><i class="bi bi-plus-lg"></i> Novo quarto</a></div>
+    </div></div>
+<?php else: ?>
+<div class="row g-3">
+    <?php foreach ($quartos as $q):
+        $foto = "../Imagens/Quartos/" . ($q['imagem_principal'] ?? '');
+        $tem_foto = !empty($q['imagem_principal']) && is_file($foto);
+        [$st_txt, $st_cls] = $status[$q['status']] ?? ['—', 'bg-secondary'];
+        $id = (int)$q['id_quarto'];
     ?>
-    Swal.fire({
-        icon: '<?= $message['type'] ?>', title: '<?= $message['text'] ?>',
-        showConfirmButton: false, timer: 2500
-    });
-    <?php
-    unset($_SESSION['message']);
-}
-?>
-</script>
+    <div class="col-sm-6 col-xl-4">
+        <article class="card room-card">
+            <div class="room-media">
+                <?php if ($tem_foto): ?>
+                    <img src="<?= $h($foto) ?>" alt="Foto do quarto <?= $h($q['num_quarto']) ?>" loading="lazy">
+                <?php else: ?>
+                    <div class="room-ph"><i class="bi bi-image"></i><span>Sem foto</span></div>
+                <?php endif; ?>
+                <span class="room-num">Quarto <?= $h($q['num_quarto']) ?></span>
+            </div>
+            <div class="room-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h2 class="h3"><?= $h($q['nome_quarto']) ?></h2>
+                    <span class="badge <?= $st_cls ?>"><?= $h($st_txt) ?></span>
+                </div>
+                <div class="room-price">R$ <?= number_format($q['preco_diaria'], 2, ',', '.') ?> <small>/ diária</small></div>
+                <div class="amenities">
+                    <span class="amenity"><i class="bi bi-person"></i> <?= (int)$q['capacidade_adultos'] ?> adulto(s)<?= $q['capacidade_criancas'] > 0 ? ' + ' . (int)$q['capacidade_criancas'] . ' cr.' : '' ?></span>
+                    <?php if ($q['tem_wifi']): ?><span class="amenity"><i class="bi bi-wifi"></i> Wi-Fi</span><?php endif; ?>
+                    <?php if ($q['tem_ar_condicionado']): ?><span class="amenity"><i class="bi bi-snow"></i> Ar</span><?php endif; ?>
+                    <?php if ($q['tem_tv']): ?><span class="amenity"><i class="bi bi-tv"></i> TV</span><?php endif; ?>
+                </div>
+                <?php if (!empty($q['descricao'])): ?>
+                    <p class="small text-muted mb-0" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"><?= $h($q['descricao']) ?></p>
+                <?php endif; ?>
+                <div class="room-foot">
+                    <a class="btn btn-outline-secondary btn-sm flex-grow-1" href="agenda.php?menuop=editarquarto&idquarto=<?= $id ?>"><i class="bi bi-pencil"></i> Editar</a>
+                    <a class="btn btn-outline-danger btn-sm btn-icon" href="agenda.php?menuop=excluirquarto&idquarto=<?= $id ?>" aria-label="Excluir quarto <?= $h($q['num_quarto']) ?>"
+                       data-confirm="Excluir quarto?" data-confirm-text="O quarto <?= $h($q['num_quarto']) ?> será removido. Esta ação não pode ser desfeita." data-danger><i class="bi bi-trash3"></i></a>
+                </div>
+            </div>
+        </article>
+    </div>
+    <?php endforeach; ?>
+</div>
+
+<?php if ($totalpagina > 1):
+    $qs = fn($p) => http_build_query(['menuop' => 'quartos', 'pesquisa' => $pesquisa, 'pagina' => $p]); ?>
+<nav class="d-flex justify-content-center mt-4" aria-label="Paginação"><ul class="pagination mb-0">
+    <li class="page-item <?= $pagina <= 1 ? 'disabled' : '' ?>"><a class="page-link" href="?<?= $qs($pagina - 1) ?>">Anterior</a></li>
+    <?php for ($i = max(1, $pagina - 2); $i <= min($totalpagina, $pagina + 2); $i++): ?>
+        <li class="page-item <?= $i === $pagina ? 'active' : '' ?>"><a class="page-link" href="?<?= $qs($i) ?>"><?= $i ?></a></li>
+    <?php endfor; ?>
+    <li class="page-item <?= $pagina >= $totalpagina ? 'disabled' : '' ?>"><a class="page-link" href="?<?= $qs($pagina + 1) ?>">Próxima</a></li>
+</ul></nav>
+<?php endif; ?>
+<?php endif; ?>

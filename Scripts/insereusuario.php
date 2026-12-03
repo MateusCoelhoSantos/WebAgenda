@@ -1,8 +1,4 @@
 <?php
-// Adiciona o report de erros no topo para forçar a exibição
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 
 // A forma correta e segura de garantir que a sessão está ativa
 if (session_status() === PHP_SESSION_NONE) {

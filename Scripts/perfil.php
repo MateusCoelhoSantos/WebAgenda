@@ -47,35 +47,25 @@ try {
     exit();
 }
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Perfil - WebAgenda</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <style>
-        .profile-pic { width: 150px; height: 150px; object-fit: cover; border-radius: 50%; }
-    </style>
-</head>
-<body style="background-color: #f0f2f5;">
+
 
 <div class="container my-4">
-    <header class="mb-4"><h2 class="text-center text-secondary">Meu Perfil</h2></header>
+    <div class="page-header"><div><h1>Meu perfil</h1><p>Seus dados, foto e senha de acesso.</p></div></div>
 
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10 col-xl-8">
+    <div class="row">
+        <div class="col-12 col-xl-8">
             
             <div class="card shadow-sm mb-4">
                 <div class="card-body text-center p-4">
                     <?php
-                        $caminho_foto = "../Imagens/Usuarios/" . ($dados_usuario['foto_perfil'] ?? 'default-avatar.png');
-                        if (empty($dados_usuario['foto_perfil']) || !file_exists($caminho_foto)) {
-                            $caminho_foto = "../Imagens/Usuarios/default-avatar.png"; // Caminho para uma imagem padrão
-                        }
+                        $caminho_foto = "../Imagens/Usuarios/" . basename((string)($dados_usuario['foto_perfil'] ?? ''));
+                        $tem_foto = !empty($dados_usuario['foto_perfil']) && is_file($caminho_foto);
                     ?>
-                    <img src="<?= $caminho_foto ?>" alt="Foto de Perfil" class="profile-pic img-thumbnail mb-3">
+                    <?php if ($tem_foto): ?>
+                        <img src="<?= htmlspecialchars($caminho_foto) ?>" alt="Foto de perfil" class="profile-pic mb-3">
+                    <?php else: ?>
+                        <span class="avatar-initials profile-initials mb-3" aria-hidden="true"><?= htmlspecialchars(mb_strtoupper(mb_substr($dados_usuario['nome'], 0, 1))) ?></span>
+                    <?php endif; ?>
                     <h4><?= htmlspecialchars($dados_usuario['nome']) ?></h4>
                     <p class="text-muted"><?= htmlspecialchars($dados_usuario['email']) ?></p>
                     <hr>
@@ -184,5 +174,3 @@ try {
         }
     </script>
 
-</body>
-</html>

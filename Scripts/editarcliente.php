@@ -138,22 +138,19 @@ try {
     die("Erro: " . $e->getMessage());
 }
 ?>
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Cliente</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-<body style="background-color: #f0f2f5;">
 
+
+<div class="page-header">
+    <div>
+        <a class="small text-muted text-decoration-none" href="agenda.php?menuop=clientes"><i class="bi bi-arrow-left"></i> Clientes</a>
+        <h1>Editar cliente</h1>
+        <p>Atualize os dados do hóspede.</p>
+    </div>
+</div>
 <div class="container my-4">
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10 col-xl-8">
+    <div class="row">
+        <div class="col-12 col-xl-9">
             <div class="card shadow-sm">
-                <div class="card-header"><h3 class="text-center mb-0">Editar Cliente</h3></div>
                 <div class="card-body p-4">
 
                     <?php if (isset($errors['geral'])): ?>
@@ -223,7 +220,6 @@ try {
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 // --- FUNÇÕES DE VALIDAÇÃO E MÁSCARA ---
 function validarCPF_JS(cpf) {
@@ -369,5 +365,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
-</body>
-</html>
