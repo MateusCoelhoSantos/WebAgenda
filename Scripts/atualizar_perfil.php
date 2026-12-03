@@ -7,6 +7,8 @@ if (!isset($_SESSION['user_id'])) {
     die("Acesso negado."); // Ou redirecionar para o login
 }
 include("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=perfil');
 
 try {
     if (empty($_POST["nome"]) || empty($_POST["email"])) {

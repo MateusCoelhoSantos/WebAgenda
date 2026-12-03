@@ -4,6 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=quartos');
 
 // 2. Bloco try-catch para um tratamento de erros mais robusto
 try {

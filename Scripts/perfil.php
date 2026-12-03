@@ -70,7 +70,7 @@ try {
                     <h4><?= htmlspecialchars($dados_usuario['nome']) ?></h4>
                     <p class="text-muted"><?= htmlspecialchars($dados_usuario['email']) ?></p>
                     <hr>
-                    <form action="atualizar_foto.php" method="post" enctype="multipart/form-data" class="mb-2">
+                    <form action="atualizar_foto.php" method="post" enctype="multipart/form-data" class="mb-2"><?= csrf_field() ?>
                         <label for="nova_foto" class="form-label">Alterar foto de perfil:</label>
                         <div class="input-group">
                             <input type="file" class="form-control" name="nova_foto" id="nova_foto" accept="image/png, image/jpeg, image/gif" required>
@@ -89,7 +89,7 @@ try {
             <div class="card shadow-sm mb-4">
                 <div class="card-header"><h5 class="mb-0"><i class="bi bi-person-fill"></i> Dados Pessoais</h5></div>
                 <div class="card-body p-4">
-                    <form action="atualizar_perfil.php" method="post">
+                    <form action="atualizar_perfil.php" method="post"><?= csrf_field() ?>
                         <div class="row">
                             <div class="col-md-12 mb-3">
                                 <label for="nome" class="form-label">Nome Completo</label>
@@ -119,7 +119,7 @@ try {
             <div class="card shadow-sm">
                 <div class="card-header"><h5 class="mb-0"><i class="bi bi-key-fill"></i> Alterar Senha</h5></div>
                 <div class="card-body p-4">
-                    <form action="atualizar_senha_perfil.php" method="post">
+                    <form action="atualizar_senha_perfil.php" method="post"><?= csrf_field() ?>
                         <div class="mb-3">
                             <label for="senha_atual" class="form-label">Senha Atual</label>
                             <input type="password" class="form-control" id="senha_atual" name="senha_atual" required>

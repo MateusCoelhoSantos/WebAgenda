@@ -21,7 +21,7 @@ include_once("funcoes.php");
         <div class="col-12 col-xl-9">
             <div class="card shadow-sm">
                 <div class="card-body p-4">
-                    <form action="agenda.php?menuop=insereagendamento" method="post">
+                    <form action="agenda.php?menuop=insereagendamento" method="post"><?= csrf_field() ?>
                         <div class="row mb-3">
                             <div class="col-12 col-md-4"><label for="codcliente" class="form-label">Código Cliente</label><input type="text" class="form-control" id="codcliente" name="codcliente" readonly></div>
                             <div class="col-12 col-md-8 position-relative"><label for="nomecliente" class="form-label">Cliente</label><input type="text" class="form-control" id="nomecliente" name="nomecliente" required autocomplete="off" placeholder="Digite para pesquisar..."><div id="listaClientes" class="list-group position-absolute w-100"></div></div>

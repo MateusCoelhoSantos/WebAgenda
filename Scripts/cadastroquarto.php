@@ -18,7 +18,7 @@ if (session_status() === PHP_SESSION_NONE) {
         <div class="col-12 col-xl-9">
             <div class="card shadow-sm">
                 <div class="card-body p-4">
-                    <form action="agenda.php?menuop=inserequarto" method="post" enctype="multipart/form-data">
+                    <form action="agenda.php?menuop=inserequarto" method="post" enctype="multipart/form-data"><?= csrf_field() ?>
                         <div class="row">
                             <div class="col-md-4 mb-3">
                                 <label for="numquarto" class="form-label">Número do Quarto</label>

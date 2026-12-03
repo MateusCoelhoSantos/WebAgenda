@@ -6,7 +6,8 @@ if (session_status() === PHP_SESSION_NONE) {
 // Protege a página contra acesso não logado
 if (!isset($_SESSION['user_id'])) { header('Location: index.php?menuop=login'); exit(); }
 
-include_once("conexao.php"); 
+include_once("conexao.php");
+include_once("includes/csrf.php");
 include_once("funcoes.php"); // Inclui o arquivo com as funções de validação PHP
 
 $errors = []; // Array para armazenar os erros de validação
@@ -14,6 +15,7 @@ $idcli = $_GET["idcli"] ?? null; // Pega o ID da URL
 
 // --- LÓGICA DE ATUALIZAÇÃO (QUANDO O FORMULÁRIO É ENVIADO VIA POST) ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_exigir('agenda.php?menuop=clientes');
     
     // Inicia a transação
     mysqli_begin_transaction($conexao);
@@ -159,7 +161,7 @@ try {
                         <div class="alert alert-danger"><p class="mb-0">Por favor, corrija os campos indicados abaixo.</p></div>
                     <?php endif; ?>
 
-                    <form action="agenda.php?menuop=editarcliente&idcli=<?= (int)$idcli ?>" method="post" id="formEditarCliente">
+                    <form action="agenda.php?menuop=editarcliente&idcli=<?= (int)$idcli ?>" method="post" id="formEditarCliente"><?= csrf_field() ?>
                         
                         <input type="hidden" name="cliid" value="<?= htmlspecialchars($dados["id_pessoa"]) ?>">
 

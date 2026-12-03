@@ -11,6 +11,7 @@ $idquarto = $_GET["idquarto"] ?? null;
 
 // --- LÓGICA DE ATUALIZAÇÃO DOS DADOS DO QUARTO ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['atualizar_dados'])) {
+    csrf_exigir('agenda.php?menuop=quartos');
     // Captura os dados do POST
     $idquarto            = $_POST["idquarto"];
     $num_quarto          = $_POST["num_quarto"] ?? '';
@@ -91,7 +92,7 @@ try {
                         <div class="alert alert-danger"><p class="mb-0">Por favor, corrija os campos indicados abaixo.</p></div>
                     <?php endif; ?>
 
-                    <form action="agenda.php?menuop=editarquarto&idquarto=<?= (int)$idquarto ?>" method="post">
+                    <form action="agenda.php?menuop=editarquarto&idquarto=<?= (int)$idquarto ?>" method="post"><?= csrf_field() ?>
                         <input type="hidden" name="idquarto" value="<?= htmlspecialchars($dados["id_quarto"]) ?>">
                         <div class="row">
                             <div class="col-md-4 mb-3"><label for="num_quarto" class="form-label">Número</label><input type="text" class="form-control <?= isset($errors['num_quarto']) ? 'is-invalid' : '' ?>" id="num_quarto" name="num_quarto" value="<?= htmlspecialchars($_POST['num_quarto'] ?? $dados["num_quarto"]) ?>" required><?php if (isset($errors['num_quarto'])): ?><div class="invalid-feedback"><?= $errors['num_quarto'] ?></div><?php endif; ?></div>
@@ -137,7 +138,7 @@ try {
                     </div>
                     <hr>
                     <h6>Adicionar Novas Imagens</h6>
-                    <form action="agenda.php?menuop=adicionar_imagem_quarto" method="post" enctype="multipart/form-data">
+                    <form action="agenda.php?menuop=adicionar_imagem_quarto" method="post" enctype="multipart/form-data"><?= csrf_field() ?>
                         <input type="hidden" name="idquarto" value="<?= htmlspecialchars($dados["id_quarto"]) ?>">
                         <div class="input-group">
                             <input class="form-control" type="file" name="fotos_quarto[]" multiple accept="image/png, image/jpeg, image/gif">

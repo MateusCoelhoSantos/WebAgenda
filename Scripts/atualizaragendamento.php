@@ -4,6 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 include_once("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=agendamento');
 
 // Inicia uma transação. Ou todas as consultas funcionam, ou nenhuma é salva.
 mysqli_begin_transaction($conexao);

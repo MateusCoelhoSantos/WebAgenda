@@ -3,7 +3,9 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-include_once("conexao.php"); 
+include_once("conexao.php");
+include_once("includes/csrf.php");
+csrf_exigir('agenda.php?menuop=editarquarto&idquarto=' . (int)($_POST['idquarto'] ?? 0));
 $idquarto = $_POST['idquarto'] ?? 0;
 
 try {

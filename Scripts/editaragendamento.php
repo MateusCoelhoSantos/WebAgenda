@@ -56,7 +56,7 @@ if (!empty($reserva['rua'])) {
         <div class="col-12 col-xl-9">
             <div class="card shadow-sm">
                 <div class="card-body p-4">
-                    <form action="agenda.php?menuop=atualizaragendamento&idreserva=<?= (int)$idreserva ?>" method="post">
+                    <form action="agenda.php?menuop=atualizaragendamento&idreserva=<?= (int)$idreserva ?>" method="post"><?= csrf_field() ?>
                         <div class="row mb-3">
                             <div class="col-12 col-md-4"><label for="codcliente" class="form-label">Código Cliente</label><input type="text" class="form-control" id="codcliente" name="codcliente" value="<?= htmlspecialchars($reserva['id_pessoa']) ?>" readonly></div>
                             <div class="col-12 col-md-8 position-relative"><label for="nomecliente" class="form-label">Cliente</label><input type="text" class="form-control" id="nomecliente" name="nomecliente" value="<?= htmlspecialchars($reserva['nome']) ?>" required autocomplete="off"><div id="listaClientes" class="list-group position-absolute w-100"></div></div>

@@ -6,13 +6,15 @@ if (session_status() === PHP_SESSION_NONE) {
 // Protege a página (opcional, mas recomendado)
 if (!isset($_SESSION['user_id'])) { header('Location: index.php?menuop=login'); exit(); }
 
-include_once("conexao.php"); 
+include_once("conexao.php");
+include_once("includes/csrf.php");
 include_once("funcoes.php"); // Inclui o arquivo com as funções de validação PHP
 
 $errors = []; // Array para armazenar os erros de validação
 
 // --- LÓGICA DE PROCESSAMENTO DO FORMULÁRIO (QUANDO ENVIADO VIA POST) ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_exigir('agenda.php?menuop=clientes');
     
     // Inicia a transação
     mysqli_begin_transaction($conexao);
@@ -123,7 +125,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="alert alert-danger"><?= htmlspecialchars($errors['geral']) ?></div>
                     <?php endif; ?>
 
-                    <form action="agenda.php?menuop=cadastrocliente" method="post" id="formCadastroCliente">
+                    <form action="agenda.php?menuop=cadastrocliente" method="post" id="formCadastroCliente"><?= csrf_field() ?>
                         
                         <h5 class="mb-3 text-secondary">Dados Pessoais</h5>
                         <div class="row">
