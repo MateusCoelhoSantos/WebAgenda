@@ -2,6 +2,43 @@
 
 Sistema web de gestão de reservas para hotéis e pousadas: clientes, quartos, agendamentos e um calendário com a ocupação. Começou como TCC e foi reformulado para poder ser oferecido a outros negócios.
 
+## Telas
+
+As imagens abaixo usam dados fictícios.
+
+### Painel
+
+A tela inicial mostra a ocupação do momento, as chegadas do dia, o valor das reservas do mês e as próximas reservas. O mapa de ocupação mostra, por quarto, quais dias dos próximos 14 estão livres.
+
+![Painel inicial](docs/telas/painel.jpg)
+
+### Calendário
+
+Todas as reservas no mês, na semana ou em lista. Clicar numa reserva abre os detalhes e o atalho para editar.
+
+![Calendário de reservas](docs/telas/calendario.jpg)
+
+### Agendamentos
+
+Lista com busca por cliente ou quarto, filtro por período e situação, e os dados completos da reserva, do cliente e do quarto num painel que se abre na própria linha.
+
+![Lista de agendamentos](docs/telas/agendamentos.jpg)
+
+### Quartos
+
+Cada quarto aparece num card com foto, diária, capacidade e comodidades.
+
+![Quartos em cards](docs/telas/quartos.jpg)
+
+### Tema escuro e celular
+
+O tema escuro pode ser ligado no menu, e o layout se adapta a telas pequenas.
+
+<p>
+  <img src="docs/telas/painel-escuro.jpg" alt="Painel no tema escuro" width="62%">
+  <img src="docs/telas/painel-celular.jpg" alt="Painel no celular" width="24%">
+</p>
+
 ## Funcionalidades
 
 - Painel inicial: ocupação atual, chegadas e saídas do dia, valor das reservas do mês, próximas reservas e mapa de ocupação dos próximos 14 dias
@@ -45,13 +82,3 @@ Sistema web de gestão de reservas para hotéis e pousadas: clientes, quartos, a
 4. Importe `Banco de Dados/bd_webagenda.sql`. Ele cria o banco `webagenda`, com dados de exemplo.
 5. A conexão padrão é `localhost`, usuário `root`, sem senha. Para mudar, use `Scripts/config.local.php` (veja o exemplo abaixo).
 6. Abra `Scripts/index.php` pelo servidor e use "Criar conta" ou um usuário existente.
-
-## Publicar em hospedagem (ex.: InfinityFree)
-
-1. Crie o banco pelo painel da hospedagem e importe `Banco de Dados/bd_webagenda_hospedagem.sql`. É só a estrutura, sem dados e sem o comando que cria o banco.
-2. Copie `Scripts/config.local.exemplo.php` para `Scripts/config.local.php` e preencha o banco e, se quiser a recuperação de senha, o e-mail. Use uma senha de app, nunca a senha normal da conta.
-3. Envie o conteúdo do projeto (`Scripts`, `Imagens`, `vendor`, `index.php`) para a pasta pública (`htdocs`).
-4. Abra `seu-endereco/Scripts/index.php` e crie o primeiro usuário em "Criar conta".
-5. Peça o certificado SSL no painel para usar HTTPS.
-
-Contas gratuitas costumam limitar o envio de e-mail pelo servidor. Se o link de recuperação não chegar, o restante do sistema funciona normalmente.
